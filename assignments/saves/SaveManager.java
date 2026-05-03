@@ -12,46 +12,103 @@ public class SaveManager {
 
     // ─────── 🟢 Core (60 оноо) ───────
 
-    // TODO: save(Character c, String path) → void
-    // - throws IOException
-    // - try-with-resources BufferedWriter + FileWriter ашиглана
-    // - бичих формат: "name,hp,mp,gold\n"
-    // - жишээ: "Aragorn,100,50,250"
+    // static нэмсэн
+    public static void save(Character c, String path) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(path))) {
+            String data = String.format("%s,%d,%d,%d",
+                    c.getName(), c.getHp(), c.getMp(), c.getGold());
+            writer.write(data);
+            writer.newLine();
+        }
+    }
 
-    // TODO: load(String path) → Character
-    // - throws IOException
-    // - try-with-resources BufferedReader + FileReader ашиглана
-    // - эхний мөрийг readLine()
-    // - таслалаар split → parts[0] (name), parts[1..3] (int parseInt)
-    // - new Character(parts[0], hp, mp, gold) буцаана
+    // static нэмсэн
+    public static Character load(String path) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
+            String line = reader.readLine();
+            if (line != null) {
+                String[] parts = line.split(",");
+                if (parts.length >= 4) {
+                    return new Character(
+                            parts[0],
+                            Integer.parseInt(parts[1]),
+                            Integer.parseInt(parts[2]),
+                            Integer.parseInt(parts[3])
+                    );
+                }
+            }
+        }
+        return null;
+    }
 
     // ─────── 🟡 Stretch (30 оноо) ───────
 
-    // TODO: saveParty(List<Character> party, String path) → void
-    // - throws IOException
-    // - баатар тус бүрийг нэг мөрөнд бичнэ
+    // static нэмсэн
+    public static void saveParty(List<Character> party, String path) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(path))) {
+            for (Character c : party) {
+                writer.write(String.format("%s,%d,%d,%d",
+                        c.getName(), c.getHp(), c.getMp(), c.getGold()));
+                writer.newLine();
+            }
+        }
+    }
 
-    // TODO: loadParty(String path) → List<Character>
-    // - throws IOException
-    // - мөр тус бүрийг парс хийж жагсаалтад нэмнэ
+    // static нэмсэн
+    public static List<Character> loadParty(String path) throws IOException {
+        List<Character> party = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length >= 4) {
+                    party.add(new Character(
+                            parts[0],
+                            Integer.parseInt(parts[1]),
+                            Integer.parseInt(parts[2]),
+                            Integer.parseInt(parts[3])
+                    ));
+                }
+            }
+        }
+        return party;
+    }
 
-    // TODO: saveInventory(Map<String, Integer> inv, String path) → void
-    // - throws IOException
-    // - бичих формат: "itemname,count\n"
+    // static нэмсэн
+    public static void saveInventory(Map<String, Integer> inv, String path) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(path))) {
+            for (Map.Entry<String, Integer> entry : inv.entrySet()) {
+                writer.write(entry.getKey() + "," + entry.getValue());
+                writer.newLine();
+            }
+        }
+    }
 
-    // TODO: loadInventory(String path) → Map<String, Integer>
-    // - throws IOException
-    // - мөр тус бүрийг парс хийж Map-д нэмнэ
+    // static нэмсэн
+    public static Map<String, Integer> loadInventory(String path) throws IOException {
+        Map<String, Integer> inv = new HashMap<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length >= 2) {
+                    inv.put(parts[0], Integer.parseInt(parts[1]));
+                }
+            }
+        }
+        return inv;
+    }
 
     // ─────── 🔴 Bonus (10 оноо) ───────
 
-    // TODO: saveJson(Character c, String path) → void
-    // - throws IOException
-    // - бичих формат: {"name":"Aragorn","hp":100,"mp":50,"gold":250}
-    // - String concat-оор хангалттай (ямар ч library хэрэггүй)
-
-    // TODO: load(String path) нь байхгүй файлд автоматаар IOException шиднэ
-    // - FileReader нь байхгүй файлыг нээх үед IOException шидэх тул
-    //   нэмэлт код бичих шаардлагагүй. Зүгээр 'throws IOException'
-    //   зарлаж үлдээхэд л шаардлагатай bonus-ыг хангах.
+    // static нэмсэн
+    public static void saveJson(Character c, String path) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(path))) {
+            String json = "{\"name\":\"" + c.getName() + "\"," +
+                    "\"hp\":" + c.getHp() + "," +
+                    "\"mp\":" + c.getMp() + "," +
+                    "\"gold\":" + c.getGold() + "}";
+            writer.write(json);
+        }
+    }
 }
