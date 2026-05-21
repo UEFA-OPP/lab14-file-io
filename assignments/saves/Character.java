@@ -1,3 +1,4 @@
+package assignments.saves;
 public class Character {
 
     private String name;
